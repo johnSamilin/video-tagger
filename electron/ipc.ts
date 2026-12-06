@@ -23,18 +23,23 @@ function collectVideos(node: VideoNode): string[] {
 }
 
 export function registerIpc() {
-  ipcMain.handle('vt:select-root', async (event) => {
+  ipcMain.handle('vt:select-root', async (event, options?: { temporary?: boolean }) => {
+    const temporary = options?.temporary === true;
     const win = BrowserWindow.fromWebContents(event.sender);
     const result = await dialog.showOpenDialog(win!, {
       properties: ['openDirectory'],
-      title: 'Select media root folder',
+      title: temporary ? 'Select temporary media root folder' : 'Select media root folder',
     });
     if (result.canceled || result.filePaths.length === 0) {
       return { success: false };
     }
     const rootPath = result.filePaths[0];
-    await saveConfig({ rootPath });
-    return { success: true, path: rootPath };
+    // Temporary roots are only used for the current session; the persisted
+    // config keeps the previous root so it is restored on next launch.
+    if (!temporary) {
+      await saveConfig({ rootPath });
+    }
+    return { success: true, path: rootPath, temporary };
   });
 
   ipcMain.handle('vt:get-config', async () => {

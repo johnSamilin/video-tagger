@@ -23,6 +23,7 @@ function filterTree(node: VideoNode, paths: Set<string>): VideoNode[] {
 
 export class VideoTreeStore {
   rootPath: string | null = null;
+  rootIsTemporary = false;
   tree: VideoNode | null = null;
   scanning = false;
   scanError: string | null = null;
@@ -56,12 +57,13 @@ export class VideoTreeStore {
     }
   }
 
-  async selectRoot() {
+  async selectRoot(temporary = false) {
     const api = getNativeAPI();
     if (!api) return;
-    const res = await api.selectRoot();
+    const res = await api.selectRoot({ temporary });
     if (res.success && res.path) {
       this.rootPath = res.path;
+      this.rootIsTemporary = res.temporary ?? temporary;
       await this.scan(res.path);
     }
   }

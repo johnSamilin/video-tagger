@@ -1,7 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron';
 
 const api = {
-  selectRoot: () => ipcRenderer.invoke('vt:select-root'),
+  selectRoot: (options?: { temporary?: boolean }) =>
+    ipcRenderer.invoke('vt:select-root', options),
   getConfig: () => ipcRenderer.invoke('vt:get-config'),
   scan: (rootPath: string) => ipcRenderer.invoke('vt:scan', rootPath),
   loadSidecar: (videoPath: string) => ipcRenderer.invoke('vt:load-sidecar', videoPath),

@@ -9,10 +9,29 @@ export const HeaderBar = observer(() => {
   return (
     <header className="header">
       <div className="brand">Video Tagger</div>
-      <button className="btn primary" onClick={() => videoTree.selectRoot()}>
+      <button
+        className="btn primary"
+        title="Choose a root folder and remember it for next launch"
+        onClick={() => videoTree.selectRoot()}
+      >
         Open root folder…
       </button>
-      <div className="root-path">{videoTree.rootPath ?? 'No root selected'}</div>
+      <button
+        className="btn"
+        data-testid="temp-root-button"
+        title="Work with another folder until the app is closed; the saved root folder is restored on next launch"
+        onClick={() => videoTree.selectRoot(true)}
+      >
+        Temp folder…
+      </button>
+      <div className="root-path">
+        {videoTree.rootIsTemporary && (
+          <span className="temp-badge" data-testid="temp-badge" title="Temporary root folder — not saved">
+            TEMP
+          </span>
+        )}
+        {videoTree.rootPath ?? 'No root selected'}
+      </div>
       <select
         className="theme-select"
         data-testid="theme-select"

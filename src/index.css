@@ -102,6 +102,19 @@ body,
   flex: 1;
 }
 
+.temp-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border: var(--border-width) solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  vertical-align: middle;
+}
+
 /* Buttons */
 .btn {
   background: var(--control-bg);

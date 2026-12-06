@@ -2,7 +2,9 @@ import type { ApiResult } from './lib/ipc-contracts';
 import type { MediaTransferMode, Sidecar, TagTreeNode, VideoNode } from './types';
 
 export interface ElectronAPI {
-  selectRoot(): Promise<ApiResult & { path?: string }>;
+  selectRoot(options?: {
+    temporary?: boolean;
+  }): Promise<ApiResult & { path?: string; temporary?: boolean }>;
   getConfig(): Promise<ApiResult & { rootPath?: string | null }>;
   scan(rootPath: string): Promise<ApiResult & { tree?: VideoNode }>;
   loadSidecar(videoPath: string): Promise<ApiResult & { sidecar?: Sidecar | null }>;
