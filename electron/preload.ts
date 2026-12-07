@@ -37,6 +37,19 @@ const api = {
     ipcRenderer.on('vt:menu-find-duplicates', listener);
     return () => ipcRenderer.removeListener('vt:menu-find-duplicates', listener);
   },
+  exportSearch: (opts: {
+    rootPath: string;
+    query: string;
+    mode: 'video' | 'kdenlive-new' | 'kdenlive-existing';
+    canvas?: string | null;
+    title?: string;
+  }) => ipcRenderer.invoke('vt:export-search', opts),
+  onExportProgress: (cb: (phase: string, progress: number) => void) => {
+    const listener = (_e: unknown, data: { phase: string; progress: number }) =>
+      cb(data.phase, data.progress);
+    ipcRenderer.on('vt:export-progress', listener);
+    return () => ipcRenderer.removeListener('vt:export-progress', listener);
+  },
 };
 
 contextBridge.exposeInMainWorld('electronAPI', api);

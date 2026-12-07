@@ -19,4 +19,6 @@ export const IPC_CHANNELS = {
   selectDestination: 'vt:select-destination',
   transferMedia: 'vt:transfer-media',
   findDuplicates: 'vt:find-duplicates',
+  exportSearch: 'vt:export-search',
+  exportProgress: 'vt:export-progress',
 } as const;

@@ -8,6 +8,8 @@ import { loadSidecar, saveSidecar, sidecarPathFor } from './sidecar-store';
 import { buildRegistry } from './tag-registry';
 import { prepareMedia, probeDuration } from './transcode';
 import { transferMedia } from './media-operations';
+import { exportSearch } from './export';
+import type { ExportMode } from '../shared/export';
 
 function collectVideos(node: VideoNode): string[] {
   const result: string[] = [];
@@ -250,6 +252,58 @@ export function registerIpc() {
       } catch (err) {
         return { success: false, error: (err as Error).message };
       }
+    },
+  );
+
+  ipcMain.handle(
+    'vt:export-search',
+    async (
+      event,
+      opts: {
+        rootPath: string;
+        query: string;
+        mode: ExportMode;
+        canvas?: string | null;
+        title?: string;
+      },
+    ) => {
+      const win = BrowserWindow.fromWebContents(event.sender);
+      const canceled = { success: false, matchedVideos: 0, matchedSegments: 0 };
+      let targetPath: string;
+
+      if (opts.mode === 'kdenlive-existing') {
+        const r = await dialog.showOpenDialog(win!, {
+          title: 'Select existing Kdenlive project',
+          filters: [{ name: 'Kdenlive project', extensions: ['kdenlive'] }],
+          properties: ['openFile'],
+        });
+        if (r.canceled || r.filePaths.length === 0) return canceled;
+        targetPath = r.filePaths[0];
+      } else {
+        const isVideo = opts.mode === 'video';
+        const r = await dialog.showSaveDialog(win!, {
+          title: isVideo ? 'Export video file' : 'Export Kdenlive project',
+          defaultPath: isVideo ? 'export.mp4' : 'export.kdenlive',
+          filters: isVideo
+            ? [{ name: 'MP4 video', extensions: ['mp4'] }]
+            : [{ name: 'Kdenlive project', extensions: ['kdenlive'] }],
+        });
+        if (r.canceled || !r.filePath) return canceled;
+        targetPath = r.filePath;
+      }
+
+      return exportSearch({
+        rootPath: opts.rootPath,
+        query: opts.query,
+        mode: opts.mode,
+        outputPath: opts.mode === 'kdenlive-existing' ? undefined : targetPath,
+        projectPath: opts.mode === 'kdenlive-existing' ? targetPath : undefined,
+        canvas: opts.canvas,
+        title: opts.title,
+        onProgress: (phase, progress) => {
+          event.sender.send('vt:export-progress', { phase, progress });
+        },
+      });
     },
   );
 }

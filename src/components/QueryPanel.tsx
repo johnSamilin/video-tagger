@@ -1,5 +1,6 @@
 import { observer } from 'mobx-react-lite';
 import { query } from '../stores';
+import { ExportButton } from './ExportButton';
 
 export const QueryPanel = observer(() => {
   const { query: value, error, matchCount, untagged } = query;
@@ -26,6 +27,7 @@ export const QueryPanel = observer(() => {
       <button className="btn" onClick={() => query.clear()}>
         Clear
       </button>
+      <ExportButton />
     </div>
   );
 });

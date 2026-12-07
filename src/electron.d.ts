@@ -1,5 +1,6 @@
 import type { ApiResult } from './lib/ipc-contracts';
 import type { MediaTransferMode, Sidecar, TagTreeNode, VideoNode } from './types';
+import type { ExportMode, ExportResult } from '../shared/export';
 
 export interface ElectronAPI {
   selectRoot(options?: {
@@ -41,6 +42,14 @@ export interface ElectronAPI {
   ): Promise<ApiResult>;
   findDuplicates(rootPath: string): Promise<ApiResult & { count?: number }>;
   onFindDuplicates(cb: () => void): () => void;
+  exportSearch(opts: {
+    rootPath: string;
+    query: string;
+    mode: ExportMode;
+    canvas?: string | null;
+    title?: string;
+  }): Promise<ExportResult>;
+  onExportProgress(cb: (phase: string, progress: number) => void): () => void;
 }
 
 declare global {
